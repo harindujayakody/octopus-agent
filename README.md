@@ -5,7 +5,7 @@
 <h1 align="center">Octopus Agent - Anti Detect Browser</h1>
 
 <p align="center">
-  <strong>A free, open-source anti-detect browser for web scraping and multi-accounting.</strong><br>
+  <strong>A free, open-source anti-detect browser free for web scraping and multi-accounting.</strong><br>
   Engine-level fingerprint spoofing, isolated profiles, a local API, an MCP server and SDKs.
 </p>
 
