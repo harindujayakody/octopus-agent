@@ -4105,7 +4105,8 @@ mod tests {
 
     /// The same request, from one named device of the member's.
     fn on(b: Builder, id: &str, name: &str) -> Builder {
-        b.header(DEVICE_ID, id).header(DEVICE_NAME, name)
+        // Bytes, as the launcher sends it: http 1.6 refuses non-ASCII from a &str.
+        b.header(DEVICE_ID, id).header(DEVICE_NAME, HeaderValue::from_bytes(name.as_bytes()).unwrap())
     }
 
     /// Status and JSON body of one request through the whole router.
