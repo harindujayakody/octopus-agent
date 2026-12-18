@@ -605,7 +605,7 @@ mod tests {
 
     fn key() -> Key {
         use ed25519_dalek::pkcs8::EncodePrivateKey;
-        let sk = ed25519_dalek::SigningKey::generate(&mut rand::rngs::OsRng);
+        let sk = ed25519_dalek::SigningKey::from_bytes(&rand::random());
         let der = sk.to_pkcs8_der().unwrap();
         Key {
             signing: EncodingKey::from_ed_der(der.as_bytes()),

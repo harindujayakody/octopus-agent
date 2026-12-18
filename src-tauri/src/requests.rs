@@ -133,7 +133,8 @@ pub async fn send(req: Request) -> Result<Value> {
 
     let mut rb = client.request(method, req.url.trim());
     for (k, v) in &req.headers {
-        rb = rb.header(k.as_str(), v.as_str());
+        // Bytes: http 1.6 refuses non-ASCII header values given as a &str.
+        rb = rb.header(k.as_str(), v.as_bytes());
     }
     if let Some(body) = req.body.filter(|b| !b.is_empty()) {
         rb = rb.body(body);

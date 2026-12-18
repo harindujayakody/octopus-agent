@@ -124,8 +124,10 @@ pub struct PermissionKey {
 
 impl PermissionKey {
     pub fn generate() -> Self {
-        let mut csprng = rand::rngs::OsRng;
-        PermissionKey { signing: SigningKey::generate(&mut csprng) }
+        // ed25519-dalek 3 takes a newer rand_core than ours; generate() is just a 32-byte seed.
+        let mut seed = [0u8; 32];
+        rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut seed);
+        PermissionKey { signing: SigningKey::from_bytes(&seed) }
     }
 
     /// PKCS#8 PEM, which is what we keep in the database and what
