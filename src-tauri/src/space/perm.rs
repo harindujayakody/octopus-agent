@@ -686,7 +686,7 @@ mod tests {
         let hs = jsonwebtoken::encode(
             &Header::new(Algorithm::HS256),
             &claims(1_000, 1_900),
-            &EncodingKey::from_secret(ours.public.as_bytes()),
+            &EncodingKey::from_secret(ours.public.as_bytes()).unwrap(),
         )
         .unwrap();
         assert_eq!(verify(&hs, &expect(&ours), &clock).unwrap_err(), Rejected::Signature);

@@ -61,19 +61,16 @@ fn mint(secret: &str, ttl_secs: u64) -> Result<String, String> {
     encode(
         &Header::new(Algorithm::HS256),
         &claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
+        &EncodingKey::from_secret(secret.as_bytes()).map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())
 }
 
 fn verify(secret: &str, token: &str) -> bool {
     use jsonwebtoken::{decode, Algorithm, DecodingKey, Validation};
-    decode::<Claims>(
-        token,
-        &DecodingKey::from_secret(secret.as_bytes()),
-        &Validation::new(Algorithm::HS256),
-    )
-    .is_ok()
+    DecodingKey::from_secret(secret.as_bytes())
+        .and_then(|key| decode::<Claims>(token, &key, &Validation::new(Algorithm::HS256)))
+        .is_ok()
 }
 
 /// 10-year token shown in Settings UI.
