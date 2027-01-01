@@ -99,7 +99,7 @@ Configuration details are available in [Usage](#usage).
 * **Extensions in every profile.** An extension added to the library loads
   into every profile and is pinned on its toolbar: Chrome extensions in every
   Chromium browser (Google Chrome included), Firefox add-ons from
-  addons.mozilla.org in every Firefox profile.
+  addons.mozilla.org in every Firefox profile of your own.
 * **Authenticator.** Two-factor codes in the sidebar, with saved keys sealed
   on this computer.
 * **Start page.** The page profiles open on, for all of them in Settings or

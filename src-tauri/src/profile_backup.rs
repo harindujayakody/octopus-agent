@@ -6,6 +6,7 @@
 //! running browser holds its cookie and login files open.
 
 use crate::space::profile::{self, ProfileMeta, SaveOpts, StoredProfile};
+use crate::space::Ticket;
 use crate::store;
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -67,20 +68,28 @@ fn add_dir<W: Write + std::io::Seek>(
     Ok(())
 }
 
-fn personal() -> Result<()> {
-    if crate::team::active_team().is_some() {
+/// The personal space's ticket: a switch to a team midway is seen through it.
+fn personal() -> Result<Ticket> {
+    let t = Ticket::now();
+    if t.team().is_some() {
         bail!("Backups are for profiles in your own space. Switch to Personal to back up or restore.");
     }
-    Ok(())
+    Ok(t)
+}
+
+/// An id that is safe as a folder's name; one in a backup file is anyone's text.
+fn plain_id(id: &str) -> bool {
+    !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 /// Writes the profile to `dest`; returns the backup's size in bytes.
 pub fn backup(id: &str, dest: &Path) -> Result<u64> {
-    personal()?;
+    let here = personal()?;
     if crate::process::Tracker::shared().is_running(id) {
         bail!("Close the profile first: a running browser holds its cookies and logins open.");
     }
     let stored = profile::load_raw(id)?;
+    here.still()?;
     if stored.meta.temporary {
         bail!("A temporary profile can't be backed up.");
     }
@@ -122,10 +131,10 @@ pub fn backup(id: &str, dest: &Path) -> Result<u64> {
     Ok(fs::metadata(dest).map(|m| m.len()).unwrap_or(0))
 }
 
-/// Brings a backup back: under its own id when that is free, else as a copy
+/// Brings a backup back: under its own id when that is free and plain, else as a copy
 /// with a new id and "(restored)" after its name.
 pub fn restore(src: &Path) -> Result<ProfileMeta> {
-    personal()?;
+    let here = personal()?;
     let file = fs::File::open(src).with_context(|| format!("open {}", src.display()))?;
     let mut zip = zip::ZipArchive::new(file).context("This file is not an Octopus Agent profile backup.")?;
     let manifest: Manifest = {
@@ -144,7 +153,9 @@ pub fn restore(src: &Path) -> Result<ProfileMeta> {
         serde_json::from_str(&s).context("This backup's profile can't be read.")?
     };
 
-    let taken = stored.meta.id.trim().is_empty() || profile::in_active_space(&stored.meta.id);
+    let taken = !plain_id(&stored.meta.id) || profile::in_active_space(&stored.meta.id);
+    // Judged in a team, an id of the person's own would read as free and its folder be cleared below.
+    here.still()?;
     if taken {
         stored.meta.id = uuid::Uuid::new_v4().to_string();
         let name = stored.config.get("name").and_then(|v| v.as_str()).unwrap_or("(unnamed)").to_string();
@@ -205,4 +216,89 @@ pub async fn profile_restore(path: String) -> Result<ProfileMeta, String> {
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| format!("{e:#}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn put(path: &Path, body: &str) {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, body).unwrap();
+    }
+
+    fn put_profile(id: &str) {
+        let body = serde_json::json!({ "name": "Mine", "_meta": { "id": id } });
+        put(&store::profiles_dir().unwrap().join(format!("{id}.json")), &body.to_string());
+        put(&store::user_data_root().unwrap().join(id).join("Default/Cookies"), "cookies");
+    }
+
+    /// A backup file whose profile calls itself `id`.
+    fn backup_file(at: &Path, id: &str) {
+        let mut zip = zip::ZipWriter::new(fs::File::create(at).unwrap());
+        let opts = zip::write::SimpleFileOptions::default();
+        let note = Manifest { format: FORMAT, app: "x".into(), app_version: "1".into(), created: 0, id: id.into(), name: "x".into() };
+        let profile = serde_json::json!({ "name": "x", "_meta": { "id": id } });
+        for (name, body) in [
+            (MANIFEST, serde_json::to_string(&note).unwrap()),
+            ("profile.json", profile.to_string()),
+            ("user-data/Default/Cookies", "restored".into()),
+        ] {
+            zip.start_file(name, opts).unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+    }
+
+    #[test]
+    fn a_backup_comes_back_under_its_id_or_as_a_copy() {
+        let root = store::test_root("backup-round").with_config();
+        put_profile("p1");
+        let file = root.path.join("p1.zip");
+        assert!(backup("p1", &file).unwrap() > 0);
+        let copy = restore(&file).unwrap();
+        assert_ne!(copy.id, "p1");
+        assert_eq!(copy.name, "Mine (restored)");
+
+        fs::remove_file(store::profiles_dir().unwrap().join("p1.json")).unwrap();
+        assert_eq!(restore(&file).unwrap().id, "p1");
+        let cookies = store::user_data_root().unwrap().join("p1/Default/Cookies");
+        assert_eq!(fs::read_to_string(cookies).unwrap(), "cookies");
+    }
+
+    /// The id in a backup names the folder that is cleared first: it must not walk out.
+    #[test]
+    fn an_id_that_is_a_path_clears_no_folder() {
+        let root = store::test_root("backup-walk").with_config();
+        put_profile("p1");
+        let keep = root.path.join("keep/f");
+        put(&keep, "mine");
+        let file = root.path.join("bad.zip");
+        for id in ["../keep", "..", ".", "p1/Default", "C:keep", keep.parent().unwrap().to_str().unwrap()] {
+            backup_file(&file, id);
+            assert!(plain_id(&restore(&file).unwrap().id), "{id}");
+            assert!(keep.is_file(), "{id} cleared a folder outside user-data");
+            assert!(store::user_data_root().unwrap().join("p1/Default/Cookies").is_file(), "{id} cleared p1");
+        }
+    }
+
+    #[test]
+    fn a_team_space_has_neither() {
+        let root = store::test_root("backup-team").with_config();
+        put_profile("p1");
+        let file = root.path.join("p1.zip");
+        backup_file(&file, "p1");
+        let team = serde_json::json!({
+            "space": { "kind": "team", "team_id": "t1" },
+            "teams": [{ "id": "t1", "name": "T", "server": "http://127.0.0.1:9" }],
+        });
+        put(&store::local_root().unwrap().join("teams.json"), &team.to_string());
+        crate::team::drop_cache();
+        assert_eq!(crate::team::active_team().as_deref(), Some("t1"));
+        let out = root.path.join("out.zip");
+        assert!(backup("p1", &out).unwrap_err().to_string().contains("your own space"));
+        assert!(!out.exists());
+        assert!(restore(&file).unwrap_err().to_string().contains("your own space"));
+        assert!(store::user_data_root().unwrap().join("p1/Default/Cookies").is_file());
+    }
 }

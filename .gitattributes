@@ -1,0 +1,2 @@
+# Some Rust tests read the sources and look for "\n": CRLF on Windows breaks or blinds them.
+*.rs text eol=lf

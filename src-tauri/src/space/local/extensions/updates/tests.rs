@@ -346,7 +346,8 @@ async fn a_silent_store_times_out_and_an_offline_one_changes_nothing() {
     assert_eq!(r.view(&id).state, State::Available);
     assert_eq!(r.item(&id).latest, known.latest);
 
-    // Nobody listens there.
+    // Nobody listens there. Windows retries a refused connect for about 2 s before it says so.
+    r.env.check_timeout = Duration::from_secs(10);
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     r.env.base = format!("http://127.0.0.1:{port}/service/update2/crx");
     let e = check(&r.env).await.unwrap_err();
