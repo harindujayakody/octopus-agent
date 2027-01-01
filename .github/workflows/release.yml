@@ -282,9 +282,10 @@ jobs:
           # Grab every distributable Tauri produced — paths differ per OS —
           # and the updater's .sig beside each. Spaces become dashes: GitHub
           # renames them on upload, and latest.json must name the file as the
-          # release has it.
+          # release has it. By our name only: the AppImage bundler leaves its
+          # own tools (linuxdeploy*.AppImage) in there.
           find src-tauri/target/${{ matrix.target }}/release/bundle \
-            -type f \
+            -type f -name 'Octopus Agent*' \
             \( -name '*.dmg' -o -name '*.app.tar.gz' \
                -o -name '*.msi' -o -name '*.exe' \
                -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.sig' \) \
