@@ -4172,7 +4172,7 @@ dependencies = [
 
 [[package]]
 name = "octopus-agent"
-version = "2.6.2"
+version = "2.6.3"
 dependencies = [
  "ab_glyph",
  "aes 0.8.4",

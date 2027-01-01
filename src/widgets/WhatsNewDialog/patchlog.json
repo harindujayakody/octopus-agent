@@ -3,6 +3,55 @@
   "repoUrl": "https://github.com/harindujayakody/octopus-agent",
   "releases": [
     {
+      "version": "2.6.3",
+      "date": "2027-01-01",
+      "entries": [
+        {
+          "id": "safe-restore",
+          "title": "Restoring a backup is safer",
+          "lead": "A profile backup that someone has tampered with can no longer delete a folder outside your profiles.",
+          "tag": "fix",
+          "scope": "launcher",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Octopus Agent now checks the profile's id inside the file before it uses it, and restores the profile as a copy when that id is not a plain one. Your existing backups restore as before."
+            },
+            {
+              "type": "p",
+              "text": "Backup and restore also stop if you switch to a team while they run. They work in your own space only."
+            }
+          ]
+        },
+        {
+          "id": "firefox-addons-teams",
+          "title": "Your Firefox add-ons stay out of team profiles",
+          "lead": "Firefox add-ons from your own library are no longer installed in a team's Firefox profiles.",
+          "tag": "fix",
+          "scope": "launcher",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Add-ons already in a team profile stay there. Your own Firefox profiles still get every add-on."
+            }
+          ]
+        },
+        {
+          "id": "security-updates-january",
+          "title": "Security updates",
+          "lead": "Octopus Agent's own components are updated to versions with known security problems fixed.",
+          "tag": "fix",
+          "scope": "launcher",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "On Linux, this covers the code that talks to the desktop for notifications and links. On every system, it covers how the app reads web addresses, cookies and data files, and checks a team server's signatures. Nothing changes in how you use the app."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "2.6.2",
       "date": "2026-11-20",
       "entries": [
