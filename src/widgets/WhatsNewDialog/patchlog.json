@@ -3,6 +3,38 @@
   "repoUrl": "https://github.com/harindujayakody/octopus-agent",
   "releases": [
     {
+      "version": "2.6.4",
+      "date": "2027-01-02",
+      "entries": [
+        {
+          "id": "computer-certificates",
+          "title": "Works with your computer's certificates",
+          "lead": "Octopus Agent's own connections now trust the same security certificates as your computer.",
+          "tag": "fix",
+          "scope": "launcher",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "On a work network that checks web traffic with its own certificate, proxy checks and downloads could fail while your browser worked. They now follow your computer's settings, as the app's updater already did."
+            }
+          ]
+        },
+        {
+          "id": "components-january",
+          "title": "Newer components",
+          "lead": "The parts Octopus Agent is built from are moved to their current versions.",
+          "tag": "fix",
+          "scope": "launcher",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "This makes later security fixes quicker to ship. Nothing changes in how you use the app."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "2.6.3",
       "date": "2027-01-01",
       "entries": [
