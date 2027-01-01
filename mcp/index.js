@@ -1223,7 +1223,7 @@ server.tool(
 server.tool(
   "browser_set_extra_headers",
   "Set extra HTTP headers sent on every request (e.g. Authorization). Empty object clears.",
-  { profile_id: z.string(), headers: z.record(z.string()) },
+  { profile_id: z.string(), headers: z.record(z.string(), z.string()) },
   async ({ profile_id, headers }) => {
     await (await pageFor(profile_id)).setExtraHTTPHeaders(headers);
     return text({ headers: Object.keys(headers) });
@@ -1459,7 +1459,7 @@ server.tool(
   {
     profile_id: z.string(),
     url_pattern: z.string(),
-    headers: z.record(z.string()).optional(),
+    headers: z.record(z.string(), z.string()).optional(),
     post_data: z.string().optional(),
     abort: z.boolean().optional(),
   },
