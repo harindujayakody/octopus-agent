@@ -28,22 +28,22 @@ control = ["dep:chromiumoxide", "dep:futures-util", "dep:chromiumoxide_types"]
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "socks"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "socks"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "net", "time", "process"] }
 zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
-dirs = "5"
+dirs = "7"
 url = "2"
 rand = "0.10"
-chromiumoxide = { version = "0.7", default-features = false, features = ["tokio-runtime"], optional = true }
+chromiumoxide = { version = "0.9", default-features = false, optional = true }
 futures-util = { version = "0.3", optional = true }
-chromiumoxide_types = { version = "0.7", optional = true }
+chromiumoxide_types = { version = "0.9", optional = true }
 
 # The engine install's lock and swap ask the OS: host name, live pids, free space.
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = [
+windows-sys = { version = "0.101", features = [
   "Win32_Foundation",
   "Win32_Storage_FileSystem",
   "Win32_System_SystemInformation",

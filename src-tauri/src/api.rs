@@ -341,7 +341,7 @@ async fn create_profile_in_folder(
     Path(folder): Path<String>,
     Json(body): Json<CreateReq>,
 ) -> ApiResult {
-    persist_created(Door("POST /folders/:folder/profiles"), &t, Some(folder), body).await
+    persist_created(Door("POST /folders/{folder}/profiles"), &t, Some(folder), body).await
 }
 
 // ---- temporary profiles ----
@@ -471,7 +471,7 @@ fn apply_noise_overrides(
 /// Into the trash, like the UI's delete: this machine's, or the team's on its
 /// server. Temporary profiles are torn down by the Tracker and never reach it.
 async fn delete_profile(Extension(t): Extension<Ticket>, Path(id): Path<String>) -> ApiResult {
-    space::profile::remove(Door("DELETE /profiles/:id"), &t, &id)
+    space::profile::remove(Door("DELETE /profiles/{id}"), &t, &id)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("profiles");
@@ -524,7 +524,7 @@ fn validate_extension_ids(ids: &[String]) -> Result<(), ApiError> {
 
 /// Edit profile; only provided fields change. Returns the updated profile.
 async fn edit_profile(Extension(t): Extension<Ticket>, Path(id): Path<String>, Json(body): Json<EditReq>) -> ApiResult {
-    let door = Door("PATCH /profiles/:id");
+    let door = Door("PATCH /profiles/{id}");
     let mut stored = space::profile::fetch_for_edit(&t, &id).await.map_err(fail(StatusCode::NOT_FOUND))?;
     let mut inline_proxy = false;
 
@@ -598,7 +598,7 @@ async fn rename_folder_ep(
     Path(folder): Path<String>,
     Json(body): Json<RenameFolderReq>,
 ) -> ApiResult {
-    let n = space::profile::rename_folder(Door("PATCH /folders/:folder"), &t, &folder, &body.name)
+    let n = space::profile::rename_folder(Door("PATCH /folders/{folder}"), &t, &folder, &body.name)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("profiles");
@@ -617,7 +617,7 @@ async fn delete_folder_ep(
     Path(folder): Path<String>,
     Query(q): Query<DeleteFolderQuery>,
 ) -> ApiResult {
-    let n = space::profile::delete_folder(Door("DELETE /folders/:folder"), &t, &folder, q.delete_profiles)
+    let n = space::profile::delete_folder(Door("DELETE /folders/{folder}"), &t, &folder, q.delete_profiles)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("profiles");
@@ -781,7 +781,7 @@ async fn add_proxy(Extension(t): Extension<Ticket>, Json(body): Json<AddProxyReq
 }
 
 async fn delete_proxy(Extension(t): Extension<Ticket>, Path(id): Path<String>) -> ApiResult {
-    space::proxy::delete(Door("DELETE /proxies/:id"), &t, &id)
+    space::proxy::delete(Door("DELETE /proxies/{id}"), &t, &id)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("proxies");
@@ -857,7 +857,7 @@ async fn add_extension(Extension(t): Extension<Ticket>, Json(body): Json<AddExte
 }
 
 async fn delete_extension(Extension(t): Extension<Ticket>, Path(id): Path<String>) -> ApiResult {
-    crate::space::extensions::delete(Door("DELETE /extensions/:id"), &t, &id)
+    crate::space::extensions::delete(Door("DELETE /extensions/{id}"), &t, &id)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("extensions");
@@ -904,7 +904,7 @@ async fn save_bookmark(Extension(t): Extension<Ticket>, Json(body): Json<Bookmar
 }
 
 async fn delete_bookmark(Extension(t): Extension<Ticket>, Path(id): Path<String>) -> ApiResult {
-    crate::space::bookmarks::delete(Door("DELETE /bookmarks/:id"), &t, &id)
+    crate::space::bookmarks::delete(Door("DELETE /bookmarks/{id}"), &t, &id)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("bookmarks");
@@ -1027,7 +1027,7 @@ async fn save_project(Extension(t): Extension<Ticket>, Path(id): Path<String>, J
     }
     let project: crate::space::automation::Project = serde_json::from_value(body)
         .map_err(|e| err(StatusCode::BAD_REQUEST, format!("that is not a project: {e}")))?;
-    let saved = crate::space::automation::save(Door("PUT /automation/projects/:id"), &t, project)
+    let saved = crate::space::automation::save(Door("PUT /automation/projects/{id}"), &t, project)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("automation");
@@ -1036,7 +1036,7 @@ async fn save_project(Extension(t): Extension<Ticket>, Path(id): Path<String>, J
 
 async fn delete_project(Extension(t): Extension<Ticket>, Path(id): Path<String>) -> ApiResult {
     find_project(&id)?;
-    crate::space::automation::delete(Door("DELETE /automation/projects/:id"), &t, &id)
+    crate::space::automation::delete(Door("DELETE /automation/projects/{id}"), &t, &id)
         .await
         .map_err(fail(StatusCode::INTERNAL_SERVER_ERROR))?;
     crate::notify_store_changed("automation");
@@ -1045,7 +1045,7 @@ async fn delete_project(Extension(t): Extension<Ticket>, Path(id): Path<String>)
 
 async fn duplicate_project(Extension(t): Extension<Ticket>, Path(id): Path<String>) -> ApiResult {
     find_project(&id)?;
-    let copy = crate::space::automation::duplicate(Door("POST /automation/projects/:id/duplicate"), &t, &id)
+    let copy = crate::space::automation::duplicate(Door("POST /automation/projects/{id}/duplicate"), &t, &id)
         .await
         .map_err(fail(StatusCode::NOT_FOUND))?;
     crate::notify_store_changed("automation");
@@ -1200,40 +1200,40 @@ fn router() -> Router {
     let protected = Router::new()
         .route("/profiles", get(list_profiles).post(create_profile))
         .route("/profiles/temporary", post(create_temporary))
-        .route("/profiles/:id", get(get_profile).patch(edit_profile).delete(delete_profile))
-        .route("/profiles/:id/start", post(start_profile))
-        .route("/profiles/:id/stop", post(stop_profile))
-        .route("/profiles/:id/cookies", get(export_cookies).post(import_cookies))
+        .route("/profiles/{id}", get(get_profile).patch(edit_profile).delete(delete_profile))
+        .route("/profiles/{id}/start", post(start_profile))
+        .route("/profiles/{id}/stop", post(stop_profile))
+        .route("/profiles/{id}/cookies", get(export_cookies).post(import_cookies))
         .route("/folders", get(list_folders))
-        .route("/folders/:folder", patch(rename_folder_ep).delete(delete_folder_ep))
-        .route("/folders/:folder/profiles", post(create_profile_in_folder))
+        .route("/folders/{folder}", patch(rename_folder_ep).delete(delete_folder_ep))
+        .route("/folders/{folder}/profiles", post(create_profile_in_folder))
         .route("/fingerprint/new", get(new_fingerprint))
-        .route("/fingerprint/new/:platform", get(new_fingerprint_for))
+        .route("/fingerprint/new/{platform}", get(new_fingerprint_for))
         .route("/fingerprints", get(list_fingerprints))
         .route("/running", get(list_running))
         .route("/proxies", get(list_proxies).post(add_proxy))
-        .route("/proxies/:id", delete(delete_proxy))
+        .route("/proxies/{id}", delete(delete_proxy))
         .route("/extensions", get(list_extensions).post(add_extension))
-        .route("/extensions/:id", delete(delete_extension))
+        .route("/extensions/{id}", delete(delete_extension))
         .route("/bookmarks", get(list_bookmarks).post(save_bookmark))
-        .route("/bookmarks/:id", delete(delete_bookmark))
+        .route("/bookmarks/{id}", delete(delete_bookmark))
         .route("/trash", get(list_trash))
-        .route("/trash/:id", delete(purge_trash))
-        .route("/trash/:id/restore", post(restore_trash))
+        .route("/trash/{id}", delete(purge_trash))
+        .route("/trash/{id}/restore", post(restore_trash))
         .route("/automation/projects", get(list_projects).post(create_project))
         .route(
-            "/automation/projects/:id",
+            "/automation/projects/{id}",
             get(get_project).put(save_project).delete(delete_project),
         )
-        .route("/automation/projects/:id/duplicate", post(duplicate_project))
-        .route("/automation/projects/:id/export", get(export_project))
-        .route("/automation/projects/:id/run", post(run_project))
-        .route("/automation/projects/:id/stop", post(stop_project))
-        .route("/automation/projects/:id/status", get(project_status))
+        .route("/automation/projects/{id}/duplicate", post(duplicate_project))
+        .route("/automation/projects/{id}/export", get(export_project))
+        .route("/automation/projects/{id}/run", post(run_project))
+        .route("/automation/projects/{id}/stop", post(stop_project))
+        .route("/automation/projects/{id}/status", get(project_status))
         .route("/automation/import", post(import_project))
         .route("/automation/runs", get(list_runs))
         .route("/automation/modules", get(list_modules).post(install_module))
-        .route("/automation/modules/:id", delete(remove_module))
+        .route("/automation/modules/{id}", delete(remove_module))
         .route_layer(middleware::from_fn(in_space))
         .route_layer(middleware::from_fn(auth));
 
@@ -1555,17 +1555,17 @@ mod tests {
             } else {
                 "team-p-1"
             };
-            let uri = path.replace(":id", id).replace(":folder", "Folder-secret-31").replace(":platform", "windows");
+            let uri = path.replace("{id}", id).replace("{folder}", "Folder-secret-31").replace("{platform}", "windows");
             let body = match door {
-                "POST /profiles" | "POST /folders/:folder/profiles" => Some(json!({ "name": "x", "fingerprint": {} })),
-                "POST /profiles/temporary" | "POST /profiles/:id/start" | "POST /automation/import" => Some(json!({})),
-                "PATCH /profiles/:id" => Some(json!({ "name": "y" })),
-                "POST /profiles/:id/cookies" => Some(json!({ "cookies": [] })),
-                "PATCH /folders/:folder" => Some(json!({ "name": "Renamed" })),
+                "POST /profiles" | "POST /folders/{folder}/profiles" => Some(json!({ "name": "x", "fingerprint": {} })),
+                "POST /profiles/temporary" | "POST /profiles/{id}/start" | "POST /automation/import" => Some(json!({})),
+                "PATCH /profiles/{id}" => Some(json!({ "name": "y" })),
+                "POST /profiles/{id}/cookies" => Some(json!({ "cookies": [] })),
+                "PATCH /folders/{folder}" => Some(json!({ "name": "Renamed" })),
                 "POST /proxies" => Some(json!({ "proxy": "203.0.113.9:1080" })),
                 "POST /extensions" => Some(json!({ "path": "/nonexistent/ext.zip" })),
                 "POST /bookmarks" => Some(json!({ "url": "https://x.example" })),
-                "POST /automation/projects" | "PUT /automation/projects/:id" => Some(json!({ "name": "p" })),
+                "POST /automation/projects" | "PUT /automation/projects/{id}" => Some(json!({ "name": "p" })),
                 "POST /automation/modules" => Some(json!({ "path": "/nonexistent/m.wasm" })),
                 _ => None,
             };

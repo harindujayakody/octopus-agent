@@ -149,7 +149,8 @@ async fn deliver(route: Route, pid: Option<u32>, profile: Option<&str>) -> bool 
 /// too: taskkill without /F skips those, and a service session shows none.
 #[cfg(windows)]
 pub(super) fn close_windows(pid: u32) -> bool {
-    use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
+    use windows_sys::core::BOOL;
+    use windows_sys::Win32::Foundation::{HWND, LPARAM};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         EnumWindows, GetClassNameW, GetWindow, GetWindowThreadProcessId, PostMessageW, GW_OWNER, WM_CLOSE,
     };
