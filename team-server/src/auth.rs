@@ -47,7 +47,7 @@ pub fn new_member_token() -> String {
 pub fn token_hash(token: &str) -> String {
     let mut h = Sha256::new();
     h.update(token.as_bytes());
-    format!("{:x}", h.finalize())
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 // ---- the admin ----

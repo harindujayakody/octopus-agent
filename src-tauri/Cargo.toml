@@ -60,13 +60,13 @@ serde_json = "1"
 team-model = { path = "../crates/team-model" }
 tokio = { version = "1", features = ["process", "rt-multi-thread", "macros", "fs", "net", "io-util", "time", "sync"] }
 anyhow = "1"
-dirs = "5"
+dirs = "7"
 # The host's IANA zone name on every OS. Windows keeps its own names, so
 # reading /etc/localtime or $TZ there found nothing and every fallback said UTC.
 iana-time-zone = "0.1"
 uuid = { version = "1", features = ["v4", "serde"] }
 url = "2"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "socks", "json"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "socks", "json"] }
 # A session upload read from its file as it goes, already in the tree with reqwest.
 http-body = "1"
 # The team link: hyper's pool over connections switched to TLS with the team's key.
@@ -80,9 +80,9 @@ httparse = "1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
 webpki-roots = "1"
-base64 = "0.22"
+base64 = "0.23"
 # Local automation HTTP API (axum) + JWT bearer auth.
-axum = "0.7"
+axum = "0.8"
 jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 # Cookie import/export from the profile's Chromium Cookies SQLite DB.
 # Values are v10 (AES-128-CBC) with a SHA-256 domain prefix; the OSCrypt
@@ -90,7 +90,7 @@ jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 # MCP bootstrap: download the server tarball from GitHub + extract.
 flate2 = "1"
 tar = "0.4"
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 aes = "0.9"
 cbc = { version = "0.2", features = ["alloc"] }
 pbkdf2 = "0.13"
@@ -100,7 +100,7 @@ sha2 = "0.11"
 # Extension updates: CRX3 signatures as Chrome checks them, and the Web Store's
 # update2 answers. Both already in the tree (rustls, plist).
 ring = "0.17"
-quick-xml = "0.42"
+quick-xml = "0.43"
 # Self-bootstrapping runtime: zip extraction of the chrome bundle
 # downloaded from Cloudflare R2 on first launch (src/runtime.rs).
 zip = { version = "9", default-features = false, features = ["deflate"] }
@@ -125,8 +125,8 @@ libc = "0.2"
 
 # Windows cookie crypto: DPAPI key from Local State.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = [
-    "Win32_Foundation",            # HLOCAL + LocalFree live here in 0.59
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",            # HLOCAL + LocalFree live here
     "Win32_Security",              # CreateJobObjectW's attributes
     "Win32_Security_Cryptography", # CryptProtectData / CryptUnprotectData
     "Win32_System_WindowsProgramming", # QueryInterruptTime

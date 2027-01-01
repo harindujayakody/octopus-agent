@@ -195,12 +195,12 @@ pub fn router(state: AppState) -> Router {
     // know.
     let admin = Router::new()
         .route("/admin/members", get(members_list).post(members_create))
-        .route("/admin/members/:id", patch(member_set_active).delete(member_delete))
-        .route("/admin/members/:id/grants", get(member_grants).put(member_set_grants))
-        .route("/admin/members/:id/token", post(member_reissue))
+        .route("/admin/members/{id}", patch(member_set_active).delete(member_delete))
+        .route("/admin/members/{id}/grants", get(member_grants).put(member_set_grants))
+        .route("/admin/members/{id}/token", post(member_reissue))
         .route("/admin/folders", post(admin_folder_create))
         .route(
-            "/admin/folders/:name",
+            "/admin/folders/{name}",
             patch(admin_folder_change).delete(admin_folder_delete),
         )
         .route("/admin/team", patch(team_rename))
@@ -213,50 +213,50 @@ pub fn router(state: AppState) -> Router {
         .route("/live", get(live_ws))
         .route("/profiles", get(profiles_list))
         .route("/trash", get(trash_list))
-        .route("/trash/:id", axum::routing::delete(trash_purge))
-        .route("/trash/:id/restore", post(trash_restore))
+        .route("/trash/{id}", axum::routing::delete(trash_purge))
+        .route("/trash/{id}/restore", post(trash_restore))
         .route(
-            "/profiles/:id",
+            "/profiles/{id}",
             get(profile_get).put(profile_put).delete(profile_delete),
         )
-        .route("/profiles/:id/lease", post(lease_take).delete(lease_give_back))
-        .route("/profiles/:id/session", get(session_get).put(session_put))
-        .route("/profiles/:id/to-me", post(profile_to_me))
+        .route("/profiles/{id}/lease", post(lease_take).delete(lease_give_back))
+        .route("/profiles/{id}/session", get(session_get).put(session_put))
+        .route("/profiles/{id}/to-me", post(profile_to_me))
         .route("/proxies", get(proxies_list))
         .route(
-            "/proxies/:id",
+            "/proxies/{id}",
             get(proxy_get).put(proxy_put).delete(proxy_delete),
         )
-        .route("/proxies/:id/to-me", post(proxy_to_me))
+        .route("/proxies/{id}/to-me", post(proxy_to_me))
         .route("/folders", get(folders_list))
         .route("/me/profiles", get(my_profiles_list))
         .route(
-            "/me/profiles/:id",
+            "/me/profiles/{id}",
             get(my_profile_get).put(my_profile_put).delete(my_profile_delete),
         )
-        .route("/me/profiles/:id/lease", post(my_lease_take).delete(my_lease_give_back))
-        .route("/me/profiles/:id/session", get(my_session_get).put(my_session_put))
-        .route("/me/profiles/:id/to-team", post(my_profile_to_team))
+        .route("/me/profiles/{id}/lease", post(my_lease_take).delete(my_lease_give_back))
+        .route("/me/profiles/{id}/session", get(my_session_get).put(my_session_put))
+        .route("/me/profiles/{id}/to-team", post(my_profile_to_team))
         .route("/me/proxies", get(my_proxies_list))
         .route(
-            "/me/proxies/:id",
+            "/me/proxies/{id}",
             get(my_proxy_get).put(my_proxy_put).delete(my_proxy_delete),
         )
-        .route("/me/proxies/:id/to-team", post(my_proxy_to_team))
+        .route("/me/proxies/{id}/to-team", post(my_proxy_to_team))
         .route("/me/folders", get(my_folders_list).post(my_folder_create))
         .route(
-            "/me/folders/:name",
+            "/me/folders/{name}",
             patch(my_folder_change).delete(my_folder_delete),
         )
-        .route("/items/:kind", get(items_list))
-        .route("/items/:kind/:id", get(item_get).put(item_put).delete(item_delete))
-        .route("/items/:kind/:id/package", get(package_get).put(package_put))
-        .route("/me/items/:kind", get(my_items_list))
+        .route("/items/{kind}", get(items_list))
+        .route("/items/{kind}/{id}", get(item_get).put(item_put).delete(item_delete))
+        .route("/items/{kind}/{id}/package", get(package_get).put(package_put))
+        .route("/me/items/{kind}", get(my_items_list))
         .route(
-            "/me/items/:kind/:id",
+            "/me/items/{kind}/{id}",
             get(my_item_get).put(my_item_put).delete(my_item_delete),
         )
-        .route("/me/items/:kind/:id/package", get(my_package_get).put(my_package_put))
+        .route("/me/items/{kind}/{id}/package", get(my_package_get).put(my_package_put))
         .route_layer(middleware::from_fn_with_state(state.clone(), member_gate));
 
     Router::new()
@@ -1180,7 +1180,7 @@ async fn pump(mut socket: WebSocket, mut rx: broadcast::Receiver<Event>, seat: S
                 Ok(event) => {
                     let last = matches!(event, Event::Revoked | Event::TokenReplaced);
                     let Ok(text) = serde_json::to_string(&event) else { break };
-                    if socket.send(Message::Text(text)).await.is_err() {
+                    if socket.send(Message::Text(text.into())).await.is_err() {
                         break;
                     }
                     if last {
