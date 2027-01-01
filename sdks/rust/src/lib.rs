@@ -48,7 +48,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyhow::{anyhow, Result};
-use rand::seq::SliceRandom;
+use rand::seq::IndexedRandom;
 use serde_json::Value;
 
 pub use auto_resolve::{has_auto_fields, resolve_auto_fields};
@@ -140,7 +140,7 @@ impl ShardX {
     /// Pick a random profile from the library. Auto-installs on first call.
     pub async fn random_profile(&self, platform: Option<&str>) -> Result<Profile> {
         let ids = self.list_profiles(platform).await?;
-        let id = ids.choose(&mut rand::thread_rng()).ok_or_else(|| {
+        let id = ids.choose(&mut rand::rng()).ok_or_else(|| {
             anyhow!(
                 "No bundled profiles found{}.",
                 platform.map(|p| format!(" for platform={p}")).unwrap_or_default()

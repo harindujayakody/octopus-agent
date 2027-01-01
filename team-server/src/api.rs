@@ -6681,7 +6681,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_permission_decides_as_the_whole_table_and_names_nothing_hidden() {
-        use rand::{rngs::StdRng, Rng, SeedableRng};
+        use rand::{rngs::StdRng, RngExt, SeedableRng};
         let st = state();
         varied_team(&st);
         let mut scopes = vec![Scope::Team];
@@ -6707,14 +6707,14 @@ mod tests {
         for _ in 0..150 {
             // Half see the team, so the narrower rules have something to hide.
             let mut t: Vec<Grant> = Vec::new();
-            if rng.gen_bool(0.5) {
+            if rng.random_bool(0.5) {
                 t.push(allow(Scope::Team, Action::See));
             }
-            for _ in 0..rng.gen_range(0..=10) {
+            for _ in 0..rng.random_range(0..=10) {
                 t.push(Grant {
-                    scope: scopes[rng.gen_range(0..scopes.len())].clone(),
-                    action: Action::ALL[rng.gen_range(0..Action::ALL.len())],
-                    allow: rng.gen_bool(0.6),
+                    scope: scopes[rng.random_range(0..scopes.len())].clone(),
+                    action: Action::ALL[rng.random_range(0..Action::ALL.len())],
+                    allow: rng.random_bool(0.6),
                 });
             }
             tables.push(t);

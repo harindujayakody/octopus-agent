@@ -46,11 +46,9 @@ impl Vault {
                 bytes
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                use rand::RngCore;
-                let mut fresh = vec![0u8; KEY_LEN];
-                rand::thread_rng().fill_bytes(&mut fresh);
+                let fresh: [u8; KEY_LEN] = rand::random();
                 write_private(path, &fresh)?;
-                fresh
+                fresh.to_vec()
             }
             Err(e) => return Err(e).with_context(|| format!("read {}", path.display())),
         };
@@ -63,9 +61,7 @@ impl Vault {
 
     #[cfg(test)]
     pub fn for_tests() -> Self {
-        use rand::RngCore;
-        let mut k = [0u8; KEY_LEN];
-        rand::thread_rng().fill_bytes(&mut k);
+        let k: [u8; KEY_LEN] = rand::random();
         Vault::from_key(&k)
     }
 
@@ -73,9 +69,7 @@ impl Vault {
     /// id is bound in as associated data: a blob moved onto another row in the
     /// database does not open as that row.
     pub fn seal(&self, item_id: &str, plain: &[u8]) -> Result<Vec<u8>> {
-        use rand::RngCore;
-        let mut nonce = [0u8; NONCE_LEN];
-        rand::thread_rng().fill_bytes(&mut nonce);
+        let nonce: [u8; NONCE_LEN] = rand::random();
         let ct = self
             .cipher
             .encrypt(
@@ -94,9 +88,7 @@ impl Vault {
     /// ciphertext and the envelope (format, nonce, tag) is returned to keep beside it.
     #[cfg(test)]
     pub fn seal_detached(&self, item_id: &str, buf: &mut [u8]) -> Result<Vec<u8>> {
-        use rand::RngCore;
-        let mut nonce = [0u8; NONCE_LEN];
-        rand::thread_rng().fill_bytes(&mut nonce);
+        let nonce: [u8; NONCE_LEN] = rand::random();
         let tag = self
             .cipher
             .encrypt_in_place_detached(Nonce::from_slice(&nonce), item_id.as_bytes(), buf)

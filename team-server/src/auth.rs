@@ -39,9 +39,7 @@ pub fn unix_now() -> u64 {
 /// A fresh member token. Shown to the admin once, then never again — what the
 /// server keeps is [`token_hash`] of it.
 pub fn new_member_token() -> String {
-    use rand::RngCore;
-    let mut raw = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut raw);
+    let raw: [u8; 32] = rand::random();
     format!("stm_{}", URL_SAFE_NO_PAD.encode(raw))
 }
 
@@ -63,9 +61,7 @@ struct AdminClaims {
 
 /// A secret for signing admin tokens, made once and kept in the database.
 pub fn new_admin_secret() -> String {
-    use rand::RngCore;
-    let mut raw = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut raw);
+    let raw: [u8; 32] = rand::random();
     URL_SAFE_NO_PAD.encode(raw)
 }
 
@@ -79,14 +75,14 @@ pub fn mint_admin(secret: &str, ttl_secs: u64) -> Result<String> {
     jsonwebtoken::encode(
         &Header::new(Algorithm::HS256),
         &claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
+        &EncodingKey::from_secret(secret.as_bytes())?,
     )
     .context("sign the admin token")
 }
 
 /// The admin token this server would have signed for this signed part, while still good.
 pub fn admin_token_of(secret: &str, signed: &str) -> Option<String> {
-    let sig = jsonwebtoken::crypto::sign(signed.as_bytes(), &EncodingKey::from_secret(secret.as_bytes()), Algorithm::HS256).ok()?;
+    let sig = jsonwebtoken::crypto::sign(signed.as_bytes(), &EncodingKey::from_secret(secret.as_bytes()).ok()?, Algorithm::HS256).ok()?;
     let token = format!("{signed}.{sig}");
     is_admin(secret, &token).then_some(token)
 }
@@ -94,7 +90,8 @@ pub fn admin_token_of(secret: &str, signed: &str) -> Option<String> {
 pub fn is_admin(secret: &str, token: &str) -> bool {
     let mut v = Validation::new(Algorithm::HS256);
     v.set_required_spec_claims(&["exp"]);
-    jsonwebtoken::decode::<AdminClaims>(token, &DecodingKey::from_secret(secret.as_bytes()), &v)
+    DecodingKey::from_secret(secret.as_bytes())
+        .and_then(|key| jsonwebtoken::decode::<AdminClaims>(token, &key, &v))
         .map(|d| d.claims.sub == "admin")
         .unwrap_or(false)
 }
@@ -124,9 +121,8 @@ pub struct PermissionKey {
 
 impl PermissionKey {
     pub fn generate() -> Self {
-        // ed25519-dalek 3 takes a newer rand_core than ours; generate() is just a 32-byte seed.
         let mut seed = [0u8; 32];
-        rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut seed);
+        rand::TryRng::try_fill_bytes(&mut rand::rngs::SysRng, &mut seed).expect("the system's random source");
         PermissionKey { signing: SigningKey::from_bytes(&seed) }
     }
 
@@ -282,7 +278,7 @@ mod tests {
         let token = jsonwebtoken::encode(
             &Header::new(Algorithm::HS256),
             &claims,
-            &EncodingKey::from_secret(secret.as_bytes()),
+            &EncodingKey::from_secret(secret.as_bytes()).unwrap(),
         )
         .unwrap();
         assert!(!is_admin(&secret, &token), "an expired admin token is not an admin");

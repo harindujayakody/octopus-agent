@@ -83,7 +83,7 @@ webpki-roots = "1"
 base64 = "0.22"
 # Local automation HTTP API (axum) + JWT bearer auth.
 axum = "0.7"
-jsonwebtoken = "9"
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 # Cookie import/export from the profile's Chromium Cookies SQLite DB.
 # Values are v10 (AES-128-CBC) with a SHA-256 domain prefix; the OSCrypt
 # key is fixed because ShardX runs with --use-mock-keychain (patch 0041).
@@ -91,8 +91,8 @@ jsonwebtoken = "9"
 flate2 = "1"
 tar = "0.4"
 rusqlite = { version = "0.43", features = ["bundled"] }
-aes = "0.8"
-cbc = { version = "0.1", features = ["alloc"] }
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
 pbkdf2 = "0.13"
 hmac = "0.13"
 sha1 = "0.11"

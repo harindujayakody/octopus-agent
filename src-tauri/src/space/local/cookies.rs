@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 #[cfg(not(target_os = "windows"))]
 use aes::Aes128;
 #[cfg(not(target_os = "windows"))]
-use cbc::cipher::{block_padding::Pkcs7, BlockDecryptMut, BlockEncryptMut, KeyIvInit};
+use cbc::cipher::{block_padding::Pkcs7, BlockModeDecrypt, BlockModeEncrypt, KeyIvInit};
 #[cfg(not(target_os = "windows"))]
 type Aes128CbcDec = cbc::Decryptor<Aes128>;
 #[cfg(not(target_os = "windows"))]
@@ -137,12 +137,12 @@ fn os_crypt_key(_udd: &Path) -> Result<Vec<u8>> {
 #[cfg(not(target_os = "windows"))]
 fn cipher_decrypt(key: &[u8], body: &[u8]) -> Option<Vec<u8>> {
     let dec = Aes128CbcDec::new_from_slices(key, &IV).ok()?;
-    dec.decrypt_padded_vec_mut::<Pkcs7>(body).ok()
+    dec.decrypt_padded_vec::<Pkcs7>(body).ok()
 }
 #[cfg(not(target_os = "windows"))]
 fn cipher_encrypt(key: &[u8], plaintext: &[u8]) -> Vec<u8> {
     let enc = Aes128CbcEnc::new_from_slices(key, &IV).expect("16-byte key/iv");
-    enc.encrypt_padded_vec_mut::<Pkcs7>(plaintext)
+    enc.encrypt_padded_vec::<Pkcs7>(plaintext)
 }
 
 // ---- Windows: DPAPI key + AES-256-GCM ----
