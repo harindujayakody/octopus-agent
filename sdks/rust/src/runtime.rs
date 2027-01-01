@@ -938,7 +938,7 @@ fn zip_listing(archive: &Path) -> Result<ZipListing> {
         let f = zip.by_index_raw(i)?;
         unpacked = unpacked.saturating_add(f.size());
         // Zips produced on Windows store backslashes; compare on one spelling.
-        let n = f.name().replace('\\', "/");
+        let n = f.name()?.replace('\\', "/");
         names.push(n.strip_prefix("./").map(str::to_string).unwrap_or(n));
     }
     Ok(ZipListing { names, unpacked })
