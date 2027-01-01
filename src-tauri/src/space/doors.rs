@@ -221,6 +221,9 @@ const RULES: &[(&str, Need)] = &[
     ("trash_restore", Off),
     ("trash_purge", Off),
     ("trash_empty", Off),
+    // A backup holds the whole session: personal profiles only.
+    ("profile_backup::profile_backup", Off),
+    ("profile_backup::profile_restore", Off),
     // Extensions and bookmarks: the team's, judged on the whole team.
     ("extension_list", SEE_T),
     ("extension_import", CREATE_T),
@@ -233,6 +236,8 @@ const RULES: &[(&str, Need)] = &[
     ("extension_link_source", EDIT_T),
     ("extension_update_cancel", Machine),
     ("extension_update_skip", Machine),
+    // What the personal profiles installed by themselves; a team is shown none.
+    ("profile_extensions::extensions_in_profiles", Off),
     ("bookmark_list", SEE_T),
     ("bookmark_save", UPSERT_T),
     ("bookmark_delete", DELETE_T),
@@ -272,6 +277,27 @@ const RULES: &[(&str, Need)] = &[
     ("reset::app_reset_set_aside", Machine),
     // The exit closes the team profiles first.
     ("reset::app_restart", Machine),
+    // Sizes and caches under this machine's `user-data`; a team profile's open copy is not there.
+    ("profile_cache::profile_cache_size", Machine),
+    ("profile_cache::profile_cache_clear", Machine),
+    ("profile_cache::profile_cache_info", Machine),
+    ("profile_cache::storage_usage", Machine),
+    ("profile_cache::cache_clear_all", Machine),
+    // The stock browsers installed on this machine.
+    ("engines::engines_detect", Machine),
+    ("engines::engines_install", Machine),
+    ("engines::engines_latest", Machine),
+    ("engines::engines_remove", Machine),
+    // This machine's own library: a team's profile starts with none of it (launch.rs).
+    ("firefox_addons::firefox_addon_list", Machine),
+    ("firefox_addons::firefox_addon_import_url", Machine),
+    ("firefox_addons::firefox_addon_import_file", Machine),
+    ("firefox_addons::firefox_addon_delete", Machine),
+    // The person's own codes, sealed on this machine; a profile id there is only a label.
+    ("authenticator::totp_list", Machine),
+    ("authenticator::totp_add", Machine),
+    ("authenticator::totp_remove", Machine),
+    ("authenticator::totp_quick", Machine),
     // Machine level.
     ("clipboard_write", Machine),
     ("clipboard_read", Machine),
