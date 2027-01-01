@@ -86,7 +86,8 @@ async function fetchJson(url: string, proxy: ParsedProxy | null, timeoutMs: numb
       });
     }
     // HTTP / HTTPS proxy via undici dispatcher.
-    const dispatcher = new ProxyAgent(proxyUrl(proxy, proxy.scheme));
+    // proxyTunnel: CONNECT for http:// targets too, which undici 8 stopped doing by default.
+    const dispatcher = new ProxyAgent({ uri: proxyUrl(proxy, proxy.scheme), proxyTunnel: true });
     const r = await undiciFetch(url, { signal: ctl.signal, dispatcher });
     if (!r.ok) throw new Error(`geo HTTP ${r.status}`);
     return await r.json();
