@@ -86,6 +86,9 @@ jobs:
       - run: npm run build
       - run: cargo check --locked --all-targets
         working-directory: src-tauri
+      # The app's unit tests, on every system: paths and sockets differ.
+      - run: cargo test --locked --no-default-features --lib
+        working-directory: src-tauri
       - run: cargo test --locked
         if: runner.os == 'Linux'
         working-directory: team-server
