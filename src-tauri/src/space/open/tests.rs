@@ -994,6 +994,11 @@ async fn a_quit_out_of_time_keeps_the_copy_for_the_next_start() {
     t.launch(&id).await.unwrap();
     let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     team::set_server(&t.team_id, &format!("http://{}", silent.local_addr().unwrap()));
+    // The quit's time starts once its upload is on its way to the silent server: a close still
+    // running after it would send the copy a second time. The app itself is gone by then.
+    let s = find(&Home::team(&t.team_id), &id).unwrap();
+    s.ask(End::Upload);
+    until("the session packed", Duration::from_secs(30), || s.archive().exists()).await;
     close_all(Duration::from_secs(2)).await;
     assert!(!any_open());
     let copy = t.copy(&id);
