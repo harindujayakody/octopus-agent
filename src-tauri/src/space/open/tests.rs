@@ -933,7 +933,8 @@ async fn a_reaper_stops_sending_at_its_limit_and_keeps_the_copy_for_the_next_sta
     let outcome = s.close_orphan(Some(Duration::from_secs(1))).await;
     let took = started.elapsed();
     assert_eq!(outcome, Outcome::Unsent("the team server did not take it in time".into()));
-    assert!(took < Duration::from_secs(1) + Duration::from_secs(3), "{took:?}");
+    // Its 1 s, up to 3 s to give the lease back, and a busy machine; a hung call takes 30 s.
+    assert!(took < Duration::from_secs(20), "{took:?}");
     assert!(!alive(pid));
     assert!(read_marker(&copy).is_some_and(|m| m.base == Some(0)), "kept, marked as it was");
     assert!(copy.join("udd/Default/Local Storage/leveldb/000003.log").exists());

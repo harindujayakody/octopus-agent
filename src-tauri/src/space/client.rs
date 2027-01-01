@@ -1482,7 +1482,7 @@ mod tests {
     }
 
     /// Files that talk HTTP or open sockets for something other than a team.
-    const OTHER_TRAFFIC: [(&str, &str); 9] = [
+    const OTHER_TRAFFIC: [(&str, &str); 12] = [
         ("process/close.rs", "Stop's Browser.close on a launched browser's own devtools"),
         ("live_e2e.rs", "the live end-to-end harness, run by hand: a test site, a proxy, CDP, the server raw"),
         ("runtime.rs", "engine and launcher downloads"),
@@ -1490,6 +1490,9 @@ mod tests {
         ("gpu_caps.rs", "the engine's own devtools on localhost"),
         ("cdp.rs", "CDP to the launched browsers"),
         ("requests.rs", "the automation runner's own requests"),
+        ("engines/download.rs", "stock browser downloads from their vendors"),
+        ("firefox_addons.rs", "add-on downloads from addons.mozilla.org"),
+        ("launch.rs", "extensions sent to a launched Chrome's own devtools on localhost"),
         ("space/local/proxy.rs", "proxy checks"),
         ("space/local/extensions.rs", "extension downloads"),
     ];

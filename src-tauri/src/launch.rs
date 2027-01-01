@@ -594,8 +594,10 @@ async fn start_plain(input: LaunchInput, opts: &LaunchOpts<'_>) -> Result<Launch
     std::fs::create_dir_all(&dir).with_context(|| format!("create {}", dir.display()))?;
     if engine == Engine::Firefox {
         engines::write_firefox_prefs(&plain)?;
-        // Every add-on of the Firefox library, in this profile.
-        crate::firefox_addons::install_into(&dir);
+        // Every add-on of this machine's Firefox library; a team's profile takes none of them.
+        if !input.team {
+            crate::firefox_addons::install_into(&dir);
+        }
     }
     let args = engines::command_line(engine, &plain);
     // Every library extension pinned on the toolbar the first time it comes.

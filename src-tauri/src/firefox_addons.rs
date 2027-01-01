@@ -1,6 +1,6 @@
 //! Firefox add-ons: a library of their own beside the Chrome extensions, since
 //! Firefox reads neither a Chrome extension nor `--load-extension`. Each add-on
-//! is a signed .xpi from addons.mozilla.org; every Firefox profile gets all of
+//! is a signed .xpi from addons.mozilla.org; every personal Firefox profile gets all of
 //! them in its `extensions` folder when it starts, and each is pinned on the
 //! toolbar once.
 
