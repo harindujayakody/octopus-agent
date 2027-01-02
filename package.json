@@ -29,7 +29,7 @@
     "strip:dev": "node scripts/strip-dev.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.3",
     "@hugeicons/core-free-icons": "^4.3.0",
     "@hugeicons/react": "^1.1.9",
     "@proxyshard/shardx-ui-kit": "file:./ui-kit",
@@ -50,14 +50,18 @@
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@tauri-apps/cli": "^2.12.6",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
-    "@vitejs/plugin-react": "^4.6.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "axe-core": "^4.13.0",
     "eslint": "^10.11.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "typescript": "~5.8.3",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.70.1",
-    "vite": "^6.4.5"
+    "vite": "^8.4.6"
+  },
+  "overrides": {
+    "@babel/plugin-transform-runtime": "^7.29.0"
   }
 }

@@ -6,9 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-// @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
-// @ts-expect-error process is a nodejs global
 const mock = process.env.VITE_MOCK === "1";
 // Dev scaffolding is optional here, so `npm run strip:dev` can delete it and
 // this file still builds (overview A3): the mock plugin lives in src/dev.
@@ -18,7 +16,6 @@ const MOCK_PLUGIN = here("./src/dev/vite-mock-plugin.mjs");
 // module on `window.__e2eModules`, so a spec's `appModule()` can reach the
 // same instance the app uses, as it does on the dev server by path. Never set
 // for a release or perf build. Unit tests (node --test) are not app modules.
-// @ts-expect-error process is a nodejs global
 const e2eModules = process.env.VITE_E2E_MODULES === "1";
 const E2E_ID = "virtual:e2e-modules";
 const e2eModulesPlugin = {
@@ -39,10 +36,16 @@ export default defineConfig(async () => {
     plugins: [tailwindcss(), react(), ...mockPlugins, ...(e2eModules ? [e2eModulesPlugin] : [])],
 
     resolve: {
-      // ui-kit/node_modules holds a second @hugeicons copy; one is enough (PERF-25).
-      dedupe: ["@hugeicons/react", "@hugeicons/core-free-icons"],
+      // ui-kit/node_modules holds a second copy of each. Two Reacts break every
+      // hook (a blank window); two @hugeicons are only waste (PERF-25).
+      dedupe: ["react", "react-dom", "@hugeicons/react", "@hugeicons/core-free-icons"],
     },
     build: {
+      // The web view is the system's own: older Macs still have an old Safari,
+      // and Vite 8's default starts at 16.4.
+      target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"],
+      // Any older and the CSS grows by a sixth with :lang() rules for right-to-left.
+      cssTarget: ["chrome100", "safari15"],
       // Flag files stay files, fetched when a flag is shown; inlined, they
       // would sit in the script as data URIs (PERF-16).
       assetsInlineLimit: (file: string) => (file.includes("/flag-icons/flags/") ? false : undefined),
